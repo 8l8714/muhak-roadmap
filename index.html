@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>무학 로드맵 | 마산무학여고 진로·선택과목·세특 허브</title>
+  <!-- Pretendard 폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --primary: #3182F6;
+      --primary-light: #E8F3FF;
+      --primary-dark: #1B64DA;
+      --text-main: #191F28;
+      --text-sub: #4E5968;
+      --text-muted: #8B95A1;
+      --border: #E5E8EB;
+      --green: #10B981;
+      --green-bg: #ECFDF5;
+      --yellow: #F59E0B;
+      --yellow-bg: #FFFBEB;
+      --red: #EF4444;
+      --red-bg: #FEF2F2;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+
+    /* 공통 버튼 & 입력창 */
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: 600; transition: all 0.15s ease; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; padding: 12px 18px; font-size: 15px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--primary-light); color: var(--primary); padding: 10px 14px; font-size: 14px; }
+    .btn-ghost { background: #F2F4F6; color: var(--text-sub); padding: 8px 12px; font-size: 13px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 15px; background: #fff; color: var(--text-main); outline: none; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* 로그인 / 회원가입 화면 */
+    #auth-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #EEF4FF 0%, #F4F6F9 100%);
+    }
+    .auth-card {
+      background: #fff; width: 100%; max-width: 420px; padding: 36px 28px;
+      border-radius: 24px; box-shadow: 0 12px 36px rgba(49, 130, 246, 0.08);
+    }
+    .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 12px; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px;
+    }
+    .auth-tabs { display: flex; background: #F2F4F6; padding: 4px; border-radius: 12px; margin: 20px 0; }
+    .auth-tab { flex: 1; padding: 10px; background: transparent; color: var(--text-sub); font-size: 14px; border-radius: 9px; }
+    .auth-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; }
+
+    /* 메인 앱 레이아웃 (태블릿 사이드바 + 모바일 하단탭 반응형) */
+    #app-screen { display: none; min-height: 100vh; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 250px; background: #fff;
+      border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; z-index: 100;
+    }
+    .nav-list { list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 14px;
+      color: var(--text-sub); font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.15s;
+    }
+    .nav-item:hover { background: #F8FAFC; }
+    .nav-item.active { background: var(--primary-light); color: var(--primary); }
+
+    .main-wrapper { margin-left: 250px; padding: 24px 32px 60px; max-width: 1280px; }
+    .top-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .major-pill {
+      background: #fff; border: 1.5px solid var(--primary); color: var(--primary);
+      padding: 8px 16px; border-radius: 99px; font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+
+    /* 카드 & 그리드 */
+    .card { background: var(--bg-card); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    /* 서브 탭 (세그먼트 컨트롤) */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; }
+    .sub-tab {
+      padding: 9px 16px; border-radius: 99px; background: #fff; color: var(--text-sub);
+      font-size: 14px; border: 1px solid var(--border); white-space: nowrap;
+    }
+    .sub-tab.active { background: var(--text-main); color: #fff; border-color: var(--text-main); }
+
+    /* 배지 스타일 */
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .badge-general { background: #E8F3FF; color: #1B64DA; }
+    .badge-career { background: #F3E8FF; color: #7E22CE; }
+    .badge-fusion { background: #ECFDF5; color: #047857; }
+    .badge-pf { background: #F3F4F6; color: #4B5563; }
+    .badge-nograde { background: #FEF3C7; color: #B45309; }
+
+    /* 과목 카드 & 체크리스트 */
+    .subject-item {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      background: #fff; transition: 0.15s;
+    }
+    .subject-item.selected { border-color: var(--primary); background: #F5F9FF; }
+    .traffic-box { padding: 16px; border-radius: 14px; margin-bottom: 14px; }
+    .traffic-green { background: var(--green-bg); border: 1px solid #A7F3D0; color: #065F46; }
+    .traffic-yellow { background: var(--yellow-bg); border: 1px solid #FDE68A; color: #92400E; }
+    .traffic-red { background: var(--red-bg); border: 1px solid #FECACA; color: #991B1B; }
+
+    /* 역량 진단 막대 바 */
+    .bar-wrap { background: #E5E8EB; height: 12px; border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+    /* 대나무숲 투표 바 */
+    .poll-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #F9FAFB; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 14px;
+    }
+    .poll-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+
+    /* 모달 팝업 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 999;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto;
+      border-radius: 22px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    /* 모바일 하단 탭바 (768px 이하에서 활성화) */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); padding: 8px 4px; z-index: 100;
+    }
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .main-wrapper { margin-left: 0; padding: 16px 16px 88px; }
+      .bottom-nav { display: flex; justify-content: space-around; }
+      .b-nav-item {
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 4px 10px;
+      }
+      .b-nav-item.active { color: var(--primary); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 1. 로그인 / 회원가입 첫 화면 ==================== -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-badge">M</div>
+      <div>
+        <h1 style="font-size: 21px; font-weight: 800;">무학 로드맵</h1>
+        <p style="font-size: 12px; color: var(--text-muted);">마산무학여자고등학교 진로·선택과목·세특 허브</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">로그인</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthMode('signup')">회원가입</button>
+    </div>
+
+    <div id="login-form">
+      <div class="form-group">
+        <label>아이디</label>
+        <input type="text" id="login-id" placeholder="아이디를 입력하세요" />
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" id="login-pw" placeholder="비밀번호를 입력하세요" />
+      </div>
+      <button class="btn-primary" style="width: 100%; margin-top: 6px;" onclick="handleLogin()">로그인하기</button>
+    </div>
+
+    <div id="signup-form" style="display: none;">
+      <div class="form-group">
+        <label>사용할 아이디</label>
+        <input type="text" id="sign-id" placeholder="영문/숫자 조합 권장" />
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" id="sign-pw" placeholder="비밀번호 설정" />
+      </div>
+      <div class="form-group">
+        <label>현재 학년</label>
+        <select id="sign-grade">
+          <option value="2학년">2학년 (2025 입학생 교육과정)</option>
+          <option value="1학년">1학년</option>
+          <option value="3학년">3학년</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>마산무학여고 학생 인증 코드</label>
+        <input type="text" id="sign-code" placeholder="학교 인증 코드를 입력하세요" />
+      </div>
+      <button class="btn-primary" style="width: 100%; margin-top: 6px;" onclick="handleSignup()">가입하고 시작하기</button>
+    </div>
+
+    <p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 18px;">
+      🔒 본 서비스는 마산무학여고 학생 전용 공간이며, 세특 자가진단 내용은 서버에 저장되지 않습니다.
+    </p>
+  </div>
+</div>
+
+<!-- ==================== 2. 메인 웹앱 화면 ==================== -->
+<div id="app-screen">
+  <!-- 태블릿/PC 좌측 고정 사이드바 -->
+  <aside class="sidebar">
+    <div class="auth-logo">
+      <div class="logo-badge">M</div>
+      <div>
+        <div style="font-weight: 800; font-size: 17px;">무학 로드맵</div>
+        <div style="font-size: 11px; color: var(--text-muted);" id="side-user-info">2학년 학생</div>
+      </div>
+    </div>
+    <ul class="nav-list">
+      <li class="nav-item active" data-tab="home" onclick="switchTab('home')">🏠 홈 대시보드</li>
+      <li class="nav-item" data-tab="explore" onclick="switchTab('explore')">🧭 과목 · 진로 탐색</li>
+      <li class="nav-item" data-tab="seteuk" onclick="switchTab('seteuk')">📝 세특 · 기록 연구소</li>
+      <li class="nav-item" data-tab="community" onclick="switchTab('community')">💬 우리 학교 광장</li>
+    </ul>
+    <button class="btn-ghost" onclick="logout()">로그아웃</button>
+  </aside>
+
+  <!-- 모바일 하단 탭바 -->
+  <nav class="bottom-nav">
+    <div class="b-nav-item active" data-tab="home" onclick="switchTab('home')"><span>🏠</span><span>홈</span></div>
+    <div class="b-nav-item" data-tab="explore" onclick="switchTab('explore')"><span>🧭</span><span>과목·진로</span></div>
+    <div class="b-nav-item" data-tab="seteuk" onclick="switchTab('seteuk')"><span>📝</span><span>세특·기록</span></div>
+    <div class="b-nav-item" data-tab="community" onclick="switchTab('community')"><span>💬</span><span>학교광장</span></div>
+  </nav>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="main-wrapper">
+    <header class="top-header">
+      <div>
+        <h2 id="page-title" style="font-size: 22px; font-weight: 800;">홈 대시보드</h2>
+        <p style="font-size: 13px; color: var(--text-sub);">마산무학여고 2025 입학생 교육과정 & 2028 대입 기준</p>
+      </div>
+      <div class="major-pill" onclick="openMajorModal()">
+        🎯 목표 학과: <span id="header-target-major">진로 탐색 중</span> ▾
+      </div>
+    </header>
+
+    <!-- [탭 1] 홈 대시보드 -->
+    <section id="tab-home" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 내 선택과목 & 권장과목 점검</span>
+            <button class="btn-secondary" onclick="switchTab('explore')">조합 수정</button>
+          </div>
+          <div id="home-traffic-summary"></div>
+          <p style="font-size: 13px; color: var(--text-sub); margin-top: 8px;">
+            현재 담은 선택과목: <strong id="home-selected-count" style="color: var(--primary);">0개</strong>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🔥 우리 학교 인기 선택과목 TOP 3</span></div>
+          <div id="home-top-subjects"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>🎋 실시간 대나무숲 투표</span>
+            <button class="btn-ghost" onclick="switchTab('community')">더보기</button>
+          </div>
+          <div id="home-hot-poll">불러오는 중...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📋 참여를 기다리는 설문조사</span>
+            <button class="btn-ghost" onclick="switchTab('community')">전체보기</button>
+          </div>
+          <div id="home-surveys">불러오는 중...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [탭 2] 과목 · 진로 탐색 -->
+    <section id="tab-explore" class="tab-content" style="display: none;">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('explore', 'builder', this)">🛒 우리 학교 과목 조합기 & 대학 권장과목 체크</button>
+        <button class="sub-tab" onclick="switchSubTab('explore', 'recommend', this)">🎯 학과 ➔ 과목 추천기</button>
+        <button class="sub-tab" onclick="switchSubTab('explore', 'reverse', this)">🔍 과목 ➔ 학과 역추적기</button>
+      </div>
+
+      <!-- 2-1. 우리 학교 과목 조합기 + 신호등 체크 (태블릿 2단 분할) -->
+      <div id="explore-builder" class="explore-sub">
+        <div class="grid-2" style="align-items: start;">
+          <div class="card">
+            <div class="card-title">
+              <span>🏫 마산무학여고 개설 선택과목 (선택군 A~G)</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+              과목을 체크해 내 시간표에 담고, <strong>[꿀팁/통계]</strong>를 눌러 선배·친구들의 후기를 확인하세요!
+            </p>
+            <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;" id="group-filter-btns"></div>
+            <div id="school-subject-list" style="max-height: 560px; overflow-y: auto; padding-right: 4px;"></div>
+          </div>
+
+          <div class="card" style="position: sticky; top: 20px;">
+            <div class="card-title">
+              <span>🚦 대학별 핵심 권장과목 패스/논패스</span>
+            </div>
+            <div class="form-group">
+              <label>목표 학과 선택 (커리어넷 & 서울대·부산대·경북대 기준)</label>
+              <select id="builder-major-select" onchange="changeTargetMajor(this.value)"></select>
+            </div>
+            <div id="traffic-light-result"></div>
+            <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px;">
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">
+                내가 담은 과목 목록 (<span id="cart-total-credits">0</span>학점)
+              </div>
+              <div id="selected-cart-list" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-2. 학과 -> 과목 추천기 -->
+      <div id="explore-recommend" class="explore-sub" style="display: none;">
+        <div class="card">
+          <div class="card-title"><span>🎯 희망 학과 맞춤 선택과목 & 대학 권장과목 안내</span></div>
+          <div class="grid-2" style="margin-bottom: 16px;">
+            <select id="rec-category-filter" onchange="filterMajors()">
+              <option value="ALL">전체 계열 보기 (커리어넷 7대 계열)</option>
+              <option value="공학">공학계열</option>
+              <option value="자연">자연계열</option>
+              <option value="의약">의약계열</option>
+              <option value="사회">사회·경상계열</option>
+              <option value="인문">인문계열</option>
+              <option value="교육">교육계열</option>
+              <option value="예체능">예체능계열</option>
+            </select>
+            <input type="text" id="rec-search-input" placeholder="학과명 검색 (예: 간호, 컴퓨터, 심리, 경영...)" oninput="filterMajors()" />
+          </div>
+          <div id="major-cards-container" class="grid-2"></div>
+        </div>
+      </div>
+
+      <!-- 2-3. 과목 -> 학과 역추적기 -->
+      <div id="explore-reverse" class="explore-sub" style="display: none;">
+        <div class="card">
+          <div class="card-title"><span>🔍 진로 미정용 역추적 탐색기 (좋아하는 과목 ➔ 어울리는 학과)</span></div>
+          <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 14px;">
+            평소 재미있거나 성적이 잘 나오는 과목을 <strong>1~4개</strong> 선택하면, 커리어넷·대학 권장과목 데이터를 역추적해 딱 맞는 학과를 추천해 드려요!
+          </p>
+          <div id="reverse-subject-tags" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;"></div>
+          <div id="reverse-result-list" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [탭 3] 세특 · 기록 연구소 -->
+    <section id="tab-seteuk" class="tab-content" style="display: none;">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('seteuk', 'books', this)">📚 학과별 추천 도서 & 세특 키워드</button>
+        <button class="sub-tab" onclick="switchSubTab('seteuk', 'diagnosis', this)">📊 세특 진로역량 셀프 진단기</button>
+        <button class="sub-tab" onclick="switchSubTab('seteuk', 'archive', this)">🗂️ 나만의 생기부 아카이브</button>
+      </div>
+
+      <!-- 3-1. 추천 도서 & 탐구 키워드 -->
+      <div id="seteuk-books" class="seteuk-sub">
+        <div class="card">
+          <div class="card-title"><span>📚 희망 학과 찰떡 추천 도서 & 심화 탐구 키워드</span></div>
+          <div class="form-group">
+            <label>학과 선택</label>
+            <select id="book-major-select" onchange="renderBooksAndKeywords()"></select>
+          </div>
+          <div id="book-keyword-result"></div>
+        </div>
+      </div>
+
+      <!-- 3-2. 세특 역량 셀프 진단기 (서버 미저장 휘발성) -->
+      <div id="seteuk-diagnosis" class="seteuk-sub" style="display: none;">
+        <div class="card">
+          <div class="card-title"><span>📊 세특 진로·학업·공동체 역량 셀프 진단기</span></div>
+          <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 16px;">
+            내가 수행평가나 세특 초안에서 보여준 활동 항목을 체크하고, 필요시 초안을 아래 메모칸에 붙여넣어 스스로 점검해 보세요.
+          </p>
+
+          <div class="grid-2">
+            <div>
+              <h4 style="margin-bottom: 8px; color: var(--primary);">1. 학업역량 (탐구력·학업태도)</h4>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="acad" onchange="calcDiagnosis()"> 수업 내용에서 심화 질문을 도출해 추가 탐구함</label>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="acad" onchange="calcDiagnosis()"> 전공 도서·논문·통계 자료를 근거로 활용함</label>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="acad" onchange="calcDiagnosis()"> 개념 원리를 실험·사례 분석으로 검증함</label>
+
+              <h4 style="margin: 14px 0 8px; color: #7E22CE;">2. 진로역량 (전공관심·융합탐구)</h4>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="career" onchange="calcDiagnosis()"> 교과 지식을 희망 진로/사회 이슈와 연결함</label>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="career" onchange="calcDiagnosis()"> 타 교과와 융합된 시각으로 해결책을 제시함</label>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="career" onchange="calcDiagnosis()"> 1·2학년 탐구 주제를 심화·확장하여 발전시킴</label>
+
+              <h4 style="margin: 14px 0 8px; color: var(--green);">3. 공동체역량 (협업·소통·나눔)</h4>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="comm" onchange="calcDiagnosis()"> 모둠 활동에서 의견을 조율하고 역할을 주도함</label>
+              <label class="subject-item"><input type="checkbox" class="diag-chk" data-type="comm" onchange="calcDiagnosis()"> 친구들의 학습을 돕거나 발표 피드백에 적극 참여함</label>
+            </div>
+
+            <div>
+              <div style="background: #F8FAFC; padding: 18px; border-radius: 16px; margin-bottom: 14px;">
+                <h4 style="margin-bottom: 12px;">📈 내 역량 밸런스 진단 결과</h4>
+                <div style="font-size: 13px; font-weight: 600;">학업역량 (<span id="score-acad">0</span>%)</div>
+                <div class="bar-wrap"><div class="bar-fill" id="bar-acad" style="width: 0%; background: var(--primary);"></div></div>
+
+                <div style="font-size: 13px; font-weight: 600;">진로역량 (<span id="score-career">0</span>%)</div>
+                <div class="bar-wrap"><div class="bar-fill" id="bar-career" style="width: 0%; background: #8B5CF6;"></div></div>
+
+                <div style="font-size: 13px; font-weight: 600;">공동체역량 (<span id="score-comm">0</span>%)</div>
+                <div class="bar-wrap"><div class="bar-fill" id="bar-comm" style="width: 0%; background: var(--green);"></div></div>
+
+                <p id="diag-advice" style="font-size: 13px; color: var(--text-sub); margin-top: 10px; font-weight: 600;">
+                  항목을 체크하면 보완 방향을 알려드려요!
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label>임시 세특 초안 검토 메모장 (DB 전송 안 됨)</label>
+                <textarea rows="4" id="volatile-seteuk-text" placeholder="여기에 작성하는 세특 문구는 서버에 절대 저장되지 않습니다. 글자 수 확인 및 셀프 점검용으로만 활용하세요."></textarea>
+                <div style="text-align: right; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  현재 글자 수: <span id="char-count">0</span>자
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: #FFFBEB; border: 1px solid #FDE68A; padding: 14px; border-radius: 12px; font-size: 12px; color: #92400E; margin-top: 12px;">
+            🔒 <strong>개인정보 및 저작권 보호 안내:</strong> 학생의 세특 초안 및 셀프 진단 내용은 저작권 보호를 위해 <strong>데이터베이스(서버)에 절대 수집·저장되지 않으며</strong>, 페이지를 벗어나거나 새로고침하면 즉시 영구 삭제됩니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-3. 나만의 생기부 아카이브 타임라인 -->
+      <div id="seteuk-archive" class="seteuk-sub" style="display: none;">
+        <div class="grid-2" style="align-items: start;">
+          <div class="card">
+            <div class="card-title"><span>✍️ 새 활동 기록하기</span></div>
+            <div class="form-group">
+              <label>활동 날짜</label>
+              <input type="date" id="arc-date" />
+            </div>
+            <div class="form-group">
+              <label>관련 과목 / 동아리</label>
+              <input type="text" id="arc-subject" placeholder="예: 생명과학, 자율동아리, 독서활동" />
+            </div>
+            <div class="form-group">
+              <label>활동 유형</label>
+              <select id="arc-category">
+                <option value="수행평가">수행평가 / 발표</option>
+                <option value="심화탐구">개인 심화 탐구보고서</option>
+                <option value="동아리">동아리 활동</option>
+                <option value="독서">독서 기록</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>탐구 주제 (제목)</label>
+              <input type="text" id="arc-title" placeholder="예: CRISPR 유전자 가위 윤리적 쟁점 탐구" />
+            </div>
+            <div class="form-group">
+              <label>핵심 요약 및 느낀 점</label>
+              <textarea rows="3" id="arc-memo" placeholder="활동 계기, 탐구 과정, 배운 점을 간단히 기록해 두세요."></textarea>
+            </div>
+            <button class="btn-primary" style="width: 100%;" onclick="addArchive()">타임라인에 저장하기</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>🗂️ 나의 활동 타임라인</span></div>
+            <div id="archive-timeline-list">기록을 불러오는 중...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [탭 4] 우리 학교 광장 (커뮤니티) -->
+    <section id="tab-community" class="tab-content" style="display: none;">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchSubTab('community', 'bamboo', this)">🎋 익명 진로 대나무숲 & 투표</button>
+        <button class="sub-tab" onclick="switchSubTab('community', 'promo', this)">📢 설문조사 품앗이 & 활동 홍보</button>
+      </div>
+
+      <!-- 4-1. 익명 대나무숲 -->
+      <div id="community-bamboo" class="community-sub">
+        <div class="card">
+          <div class="card-title"><span>🎋 익명 진로 고민 & A vs B 투표 올리기</span></div>
+          <div class="form-group">
+            <input type="text" id="bam-title" placeholder="고민 제목 (예: 3학년 때 미적분Ⅱ vs 기하 뭐가 나을까요?)" />
+          </div>
+          <div class="form-group">
+            <textarea rows="2" id="bam-content" placeholder="선배·친구들에게 조언을 구하고 싶은 내용을 편하게 적어주세요 (완전 익명)"></textarea>
+          </div>
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <input type="text" id="bam-poll-a" placeholder="투표 선택지 A (선택사항)" />
+            <input type="text" id="bam-poll-b" placeholder="투표 선택지 B (선택사항)" />
+          </div>
+          <button class="btn-primary" onclick="createBambooPost()">익명으로 등록하기</button>
+        </div>
+        <div id="bamboo-feed-list">게시글을 불러오는 중...</div>
+      </div>
+
+      <!-- 4-2. 설문조사 공유 & 활동 홍보 -->
+      <div id="community-promo" class="community-sub" style="display: none;">
+        <div class="card">
+          <div class="card-title"><span>📢 설문조사 응답 요청 / 교내 캠페인·대회 팀원 모집</span></div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>게시 유형</label>
+              <select id="promo-type">
+                <option value="survey">📊 탐구보고서 설문조사 참여 요청</option>
+                <option value="poster">🎨 캠페인 포스터 / 대회 팀원 모집 홍보</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>대상 학년 / 예상 소요시간</label>
+              <input type="text" id="promo-meta" placeholder="예: 전학년 대상 · 약 1분 소요" />
+            </div>
+          </div>
+          <div class="form-group">
+            <input type="text" id="promo-title" placeholder="제목을 입력하세요" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <input type="url" id="promo-link" placeholder="설문폼 또는 오픈채팅 링크 (https://...)" />
+            </div>
+            <div class="form-group">
+              <input type="number" id="promo-goal" placeholder="목표 응답 인원수 (예: 50)" value="50" />
+            </div>
+          </div>
+          <div class="form-group">
+            <textarea rows="2" id="promo-desc" placeholder="설문 목적이나 홍보 내용을 간단히 적어주세요."></textarea>
+          </div>
+          <button class="btn-primary" onclick="createPromoPost()">게시판에 올리기</button>
+        </div>
+        <div id="promo-feed-list" class="grid-2">게시글을 불러오는 중...</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 과목 상세 꿀팁 & 통계 모달 -->
+<div class="modal-backdrop" id="subject-modal">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 id="modal-subj-title" style="font-size: 19px; font-weight: 800;">과목명</h3>
+      <button class="btn-ghost" onclick="closeModal('subject-modal')">✕ 닫기</button>
+    </div>
+    <p id="modal-subj-info" style="font-size: 13px; color: var(--text-sub); margin-bottom: 14px;"></p>
+
+    <div style="background: #F8FAFC; padding: 14px; border-radius: 14px; margin-bottom: 16px;">
+      <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">✍️ 선배·친구의 수강 꿀팁 남기기</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;" id="tip-tag-selector">
+        <button type="button" class="btn-ghost tip-tag-btn" onclick="toggleTipTag(this)">#발표위주</button>
+        <button type="button" class="btn-ghost tip-tag-btn" onclick="toggleTipTag(this)">#보고서위주</button>
+        <button type="button" class="btn-ghost tip-tag-btn" onclick="toggleTipTag(this)">#시험난이도상</button>
+        <button type="button" class="btn-ghost tip-tag-btn" onclick="toggleTipTag(this)">#꿀과목추천</button>
+        <button type="button" class="btn-ghost tip-tag-btn" onclick="toggleTipTag(this)">#세특쓰기좋음</button>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="tip-comment-input" placeholder="수행평가 방식이나 공부 팁을 한 줄로 남겨주세요!" />
+        <button class="btn-primary" style="white-space: nowrap;" onclick="submitSubjectTip()">등록</button>
+      </div>
+    </div>
+
+    <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">💬 등록된 꿀팁 후기</div>
+    <div id="modal-tips-list">불러오는 중...</div>
+  </div>
+</div>
+
+<!-- 목표 학과 빠른 변경 모달 -->
+<div class="modal-backdrop" id="major-modal">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="font-size: 18px; font-weight: 800;">🎯 목표 학과 설정</h3>
+      <button class="btn-ghost" onclick="closeModal('major-modal')">✕</button>
+    </div>
+    <select id="modal-major-select" style="margin-bottom: 14px;"></select>
+    <button class="btn-primary" style="width: 100%;" onclick="saveMajorFromModal()">목표 학과 저장하기</button>
+  </div>
+</div>
+
+<script>
+  /* =================================================================
+     1. Supabase 연결 설정 (여기에 본인의 URL과 ANON KEY를 붙여넣으세요!)
+     ================================================================= */
+  const SUPABASE_URL = "https://hqwkyhioeedjohyicjcz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Fy2IIL2iLdBUxME19NQPVA_jvszjU2C";
+  const SCHOOL_AUTH_CODE = "muhak2043012"; // 마산무학여고 인증 코드
+
+  let sb = null;
+  if (SUPABASE_URL.startsWith("http")) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  /* =================================================================
+     2. 마산무학여고 2025 입학생 교육과정 데이터 (선택군 A ~ G)
+     ================================================================= */
+  const MUHAK_SUBJECTS = [
+    // 선택군 A (2-1, 3학점)
+    { id: "A1", group: "선택군 A (2-1)", dept: "국어", name: "주제 탐구 독서", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "A2", group: "선택군 A (2-1)", dept: "수학", name: "인공지능 수학", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "A3", group: "선택군 A (2-1)", dept: "영어", name: "영어 발표와 토론", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "A4", group: "선택군 A (2-1)", dept: "사회", name: "세계시민과 지리", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "A5", group: "선택군 A (2-1)", dept: "사회", name: "세계사", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "A6", group: "선택군 A (2-1)", dept: "사회", name: "경제", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "A7", group: "선택군 A (2-1)", dept: "사회", name: "윤리와 사상", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "A8", group: "선택군 A (2-1)", dept: "과학", name: "물리학", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "A9", group: "선택군 A (2-1)", dept: "과학", name: "화학", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "A10", group: "선택군 A (2-1)", dept: "과학", name: "생명과학", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "A11", group: "선택군 A (2-1)", dept: "과학", name: "지구과학", type: "일반", credits: 3, gradeType: "5단계+등급" },
+
+    // 선택군 B (2-2, 3학점)
+    { id: "B1", group: "선택군 B (2-2)", dept: "국어", name: "문학과 영상", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B2", group: "선택군 B (2-2)", dept: "수학", name: "기하", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B3", group: "선택군 B (2-2)", dept: "영어", name: "심화 영어", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B4", group: "선택군 B (2-2)", dept: "사회", name: "한국지리 탐구", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B5", group: "선택군 B (2-2)", dept: "사회", name: "동아시아 역사 기행", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B6", group: "선택군 B (2-2)", dept: "사회", name: "정치", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B7", group: "선택군 B (2-2)", dept: "사회", name: "법과 사회", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B8", group: "선택군 B (2-2)", dept: "사회", name: "인문학과 윤리", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B9", group: "선택군 B (2-2)", dept: "과학", name: "역학과 에너지", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B10", group: "선택군 B (2-2)", dept: "과학", name: "화학 반응의 세계", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B11", group: "선택군 B (2-2)", dept: "과학", name: "세포와 물질대사", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "B12", group: "선택군 B (2-2)", dept: "과학", name: "지구시스템과학", type: "진로", credits: 3, gradeType: "5단계+등급" },
+
+    // 선택군 C (3-1, 3학점)
+    { id: "C1", group: "선택군 C (3-1)", dept: "제2외국어", name: "일본어", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "C2", group: "선택군 C (3-1)", dept: "제2외국어", name: "중국어", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "C3", group: "선택군 C (3-1)", dept: "정보", name: "인공지능 기초", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "C4", group: "선택군 C (3-1)", dept: "한문", name: "한문 고전 읽기", type: "진로", credits: 3, gradeType: "5단계+등급" },
+
+    // 선택군 D (3-2, 3학점)
+    { id: "D1", group: "선택군 D (3-2)", dept: "제2외국어", name: "일본어 회화", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "D2", group: "선택군 D (3-2)", dept: "제2외국어", name: "중국어 회화", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "D3", group: "선택군 D (3-2)", dept: "정보", name: "소프트웨어와 생활", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "D4", group: "선택군 D (3-2)", dept: "한문", name: "언어생활과 한자", type: "융합", credits: 3, gradeType: "5단계+등급" },
+
+    // 선택군 E (3-1 집중, 3학점)
+    { id: "E1", group: "선택군 E (3-1)", dept: "국어", name: "언어생활 탐구", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "E2", group: "선택군 E (3-1)", dept: "국어", name: "독서 토론과 글쓰기", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "E3", group: "선택군 E (3-1)", dept: "수학", name: "미적분Ⅱ", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E4", group: "선택군 E (3-1)", dept: "영어", name: "영미 문학 읽기", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E5", group: "선택군 E (3-1)", dept: "사회", name: "사회와 문화", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "E6", group: "선택군 E (3-1)", dept: "사회", name: "현대사회와 윤리", type: "일반", credits: 3, gradeType: "5단계+등급" },
+    { id: "E7", group: "선택군 E (3-1)", dept: "사회", name: "도시의 미래 탐구", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E8", group: "선택군 E (3-1)", dept: "사회", name: "국제 관계의 이해", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E9", group: "선택군 E (3-1)", dept: "사회", name: "여행지리", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E10", group: "선택군 E (3-1)", dept: "사회", name: "역사로 탐구하는 현대 세계", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E11", group: "선택군 E (3-1)", dept: "사회", name: "사회문제 탐구", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E12", group: "선택군 E (3-1)", dept: "사회", name: "금융과 경제생활", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E13", group: "선택군 E (3-1)", dept: "사회", name: "윤리문제 탐구", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E14", group: "선택군 E (3-1)", dept: "사회", name: "기후변화와 지속가능한 세계", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E15", group: "선택군 E (3-1)", dept: "과학", name: "전자기와 양자", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E16", group: "선택군 E (3-1)", dept: "과학", name: "물질과 에너지", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E17", group: "선택군 E (3-1)", dept: "과학", name: "생물의 유전", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E18", group: "선택군 E (3-1)", dept: "과학", name: "행성우주과학", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "E19", group: "선택군 E (3-1)", dept: "과학", name: "과학의 역사와 문화", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E20", group: "선택군 E (3-1)", dept: "과학", name: "기후변화와 환경생태", type: "융합", credits: 3, gradeType: "등급미산출" },
+    { id: "E21", group: "선택군 E (3-1)", dept: "과학", name: "융합과학 탐구", type: "융합", credits: 3, gradeType: "등급미산출" },
+
+    // 선택군 F (3-2, 3학점)
+    { id: "F1", group: "선택군 F (3-2)", dept: "국어", name: "매체 의사소통", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "F2", group: "선택군 F (3-2)", dept: "수학", name: "경제 수학", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "F3", group: "선택군 F (3-2)", dept: "수학", name: "실용 통계", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "F4", group: "선택군 F (3-2)", dept: "수학", name: "수학과제 탐구", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "F5", group: "선택군 F (3-2)", dept: "영어", name: "심화 영어 독해와 작문", type: "진로", credits: 3, gradeType: "5단계+등급" },
+    { id: "F6", group: "선택군 F (3-2)", dept: "영어", name: "미디어 영어", type: "융합", credits: 3, gradeType: "5단계+등급" },
+    { id: "F7", group: "선택군 F (3-2)", dept: "영어", name: "세계 문화와 영어", type: "융합", credits: 3, gradeType: "5단계+등급" },
+
+    // 선택군 G (3-1/2 교양, 2학점, P/F)
+    { id: "G1", group: "선택군 G (교양)", dept: "교양", name: "생태와 환경", type: "일반", credits: 2, gradeType: "P/F" },
+    { id: "G2", group: "선택군 G (교양)", dept: "교양", name: "인간과 심리", type: "진로", credits: 2, gradeType: "P/F" },
+    { id: "G3", group: "선택군 G (교양)", dept: "교양", name: "보건", type: "진로", credits: 2, gradeType: "P/F" },
+    { id: "G4", group: "선택군 G (교양)", dept: "교양", name: "논술", type: "융합", credits: 2, gradeType: "P/F" },
+    { id: "G5", group: "선택군 G (교양)", dept: "교양", name: "인간과 경제활동", type: "융합", credits: 2, gradeType: "P/F" }
+  ];
+
+  /* =================================================================
+     3. 커리어넷 7대 계열 & 서울대·부산대·경북대 2028 권장과목 DB
+     ================================================================= */
+  const MAJOR_DATA = [
+    {
+      name: "컴퓨터공학과 · 소프트웨어학과", category: "공학",
+      core: ["미적분Ⅱ", "기하", "인공지능 기초"],
+      rec: ["물리학", "인공지능 수학", "소프트웨어와 생활", "실용 통계"],
+      univNote: "서울대(미적분Ⅱ·기하 권장), 부산대·경북대(미적분Ⅱ 필수 권장 및 물리학/정보 연계 우대)",
+      books: ["《알고리즘, 인생을 계산하다》 (브라이언 크리스찬)", "《한 권으로 읽는 컴퓨터 구조와 프로그래밍》 (조너선 스타인하트)"],
+      keywords: ["머신러닝 최적화 알고리즘", "자연어 처리(NLP) 윤리", "그래프 이론과 최단 경로 탐색"]
+    },
+    {
+      name: "전기·전자·반도체공학과", category: "공학",
+      core: ["미적분Ⅱ", "물리학", "역학과 에너지", "전자기와 양자"],
+      rec: ["기하", "화학", "물질과 에너지"],
+      univNote: "서울대·부산대·경북대 공통 핵심: 물리학 일반+진로(역학/전자기) 및 미적분Ⅱ 이수 필수급 권장",
+      books: ["《반도체 제국의 미래》 (정인성)", "《파인만의 물리학 강의》 (리처드 파인만)"],
+      keywords: ["반도체 소자 미세화 한계와 양자터널링", "전력망 효율화와 스마트 그리드", "전자기 유도 원리의 무선충전 응용"]
+    },
+    {
+      name: "기계·항공우주공학과", category: "공학",
+      core: ["미적분Ⅱ", "기하", "물리학", "역학과 에너지"],
+      rec: ["전자기와 양자", "화학", "행성우주과학"],
+      univNote: "서울대·부산대·경북대 모두 역학 및 벡터(기하), 미적분Ⅱ 이수 여부를 전공적합성 핵심으로 평가",
+      books: ["《엔지니어의 탄생》 (헨리 페트로스키)", "《코스모스》 (칼 세이건)"],
+      keywords: ["유체역학과 항공기 양력 최적화", "로봇 기구학에서의 벡터 연산", "친환경 수소 연료전지 추진 시스템"]
+    },
+    {
+      name: "화학공학과 · 신소재공학과", category: "공학",
+      core: ["미적분Ⅱ", "화학", "화학 반응의 세계", "물질과 에너지"],
+      rec: ["물리학", "역학과 에너지", "기후변화와 지속가능한 세계"],
+      univNote: "부산대·경북대 화공/고분자/신소재 모집단위에서 화학 진로선택 2과목 및 미적분Ⅱ 적극 권장",
+      books: ["《사라진 스푼》 (샘 킨)", "《화학으로 이루어진 세상》 (케이트 비버도프)"],
+      keywords: ["이차전지 양극재 소재의 산화·환원 반응", "생분해성 고분자 합성 메커니즘", "촉매 반응 속도론과 탄소 포집 기술"]
+    },
+    {
+      name: "의예과 · 치의예과 · 한의예과", category: "의약",
+      core: ["미적분Ⅱ", "생명과학", "세포와 물질대사", "생물의 유전"],
+      rec: ["화학", "화학 반응의 세계", "물리학", "보건"],
+      univNote: "서울대 의예(생명과학+화학 권장), 부산대·경북대 의예(미적분Ⅱ 및 생명·화학 진로선택 심화 이수 중요)",
+      books: ["《이기적 유전자》 (리처드 도킨스)", "《숨결이 바람 될 때》 (폴 칼라니티)"],
+      keywords: ["mRNA 백신 전달체와 면역 반응", "유전자 가위(CRISPR)의 희귀질환 치료 적용", "항생제 내성균 진화와 공중보건 윤리"]
+    },
+    {
+      name: "약학과", category: "의약",
+      core: ["미적분Ⅱ", "화학", "화학 반응의 세계", "생명과학", "세포와 물질대사"],
+      rec: ["생물의 유전", "물질과 에너지", "보건"],
+      univNote: "서울대·부산대·경북대 약학계열 공통으로 화학과 생명과학의 일반·진로선택 연계 이수 핵심",
+      books: ["《약의 역사》 (볼프 디터 뮐러 얀케)", "《인수공통 모든 전염병의 열쇠》 (데이비드 콰먼)"],
+      keywords: ["표적항암제의 약물 전달 시스템(DDS)", "키랄성(광학이성질체)과 의약품 약리작용", "개인 맞춤형 정밀의료와 약물유전체학"]
+    },
+    {
+      name: "간호학과 · 보건계열", category: "의약",
+      core: ["생명과학", "세포와 물질대사", "보건"],
+      rec: ["화학", "생물의 유전", "인간과 심리", "사회와 문화", "실용 통계"],
+      univNote: "부산대·경북대 간호학과는 생명과학 심화 이수와 함께 인간 이해(심리·사회·보건) 융합 역량을 높게 평가",
+      books: ["《나이팅게일의 간호론》 (플로렌스 나이팅게일)", "《아픔이 길이 되려면》 (김승섭)"],
+      keywords: ["감염병 예방을 위한 병원 내 표준주의 프로토콜", "고령화 사회 만성질환자 간호와 커뮤니티 케어", "환자 안전과 투약 오류 방지 시스템"]
+    },
+    {
+      name: "수학과 · 통계학과 · 데이터사이언스", category: "자연",
+      core: ["미적분Ⅱ", "기하", "실용 통계", "수학과제 탐구"],
+      rec: ["인공지능 수학", "인공지능 기초", "경제 수학"],
+      univNote: "서울대 수리과학·통계학 및 경북대·부산대 자연대 수학/통계 모집단위 핵심 권장과목",
+      books: ["《틀리지 않는 법》 (조던 엘렌버그)", "《신호와 소음》 (네이트 실버)"],
+      keywords: ["베이즈 정리를 활용한 조건부 확률 예측", "행렬과 고유값 분해의 데이터 차원 축소", "여론조사 표본오차와 통계적 유의성 검증"]
+    },
+    {
+      name: "생명과학과 · 바이오공학과", category: "자연",
+      core: ["생명과학", "세포와 물질대사", "생물의 유전", "화학"],
+      rec: ["미적분Ⅱ", "화학 반응의 세계", "기후변화와 환경생태"],
+      univNote: "부산대·경북대 생명과학/미생물/분자생물학과: 생명과학 진로 2과목과 화학 일반 이수 권장",
+      books: ["《유전자의 내밀한 역사》 (싯다르타 무케르지)", "《생명이란 무엇인가》 (에르빈 슈뢰딩거)"],
+      keywords: ["세포 호흡과 광합성 에너지 대사 경로 비교", "후성유전학적 요인이 유전자 발현에 미치는 영향", "생물다양성 보전과 생태계 복원 전략"]
+    },
+    {
+      name: "지구환경과학과 · 천문우주학과", category: "자연",
+      core: ["지구과학", "지구시스템과학", "행성우주과학", "미적분Ⅱ"],
+      rec: ["물리학", "역학과 에너지", "기후변화와 환경생태"],
+      univNote: "서울대 지구환경·천문, 부산대·경북대 지구시스템과학부 권장과목",
+      books: ["《여섯 번째 대멸종》 (엘리자베스 콜버트)", "《창백한 푸른 점》 (칼 세이건)"],
+      keywords: ["엘니뇨·라니냐와 한반도 이상기후 상관분석", "외계행성 탐사 방법(시선속도법·식현상) 비교", "탄소 순환 모델링과 해수면 상승 예측"]
+    },
+    {
+      name: "경영학과 · 회계·세무학과", category: "사회",
+      core: ["경제", "경제 수학", "실용 통계"],
+      rec: ["사회와 문화", "금융과 경제생활", "인공지능 수학", "영어 발표와 토론"],
+      univNote: "필수 지정 과목은 없으나 서울대·부산대·경북대 경상계열에서 수학(통계·경제수학)과 사회탐구 연계 권장",
+      books: ["《넛지》 (리처드 탈러)", "《경영의 모험》 (존 브룩스)"],
+      keywords: ["ESG 경영이 기업 가치와 소비자 충성도에 미치는 영향", "구독 경제 비즈니스 모델의 수익 구조 분석", "행동경제학의 프레이밍 효과를 활용한 마케팅 전략"]
+    },
+    {
+      name: "경제학과 · 국제통상학과", category: "사회",
+      core: ["경제", "경제 수학", "금융과 경제생활", "국제 관계의 이해"],
+      rec: ["실용 통계", "미적분Ⅱ", "세계시민과 지리", "사회문제 탐구"],
+      univNote: "경제학은 수리적 분석력이 중요하므로 경제 과목과 함께 경제 수학·실용 통계(또는 미적분Ⅱ) 이수 강력 추천",
+      books: ["《죽은 경제학자의 살아있는 아이디어》 (토드 부크홀츠)", "《국가는 왜 실패하는가》 (대런 애쓰모글루)"],
+      keywords: ["기준금리 변동이 가계부채와 환율에 미치는 파급효과", "글로벌 공급망 재편과 보호무역주의 분석", "탄소국경조정제도(CBAM)의 무역 경제학적 함의"]
+    },
+    {
+      name: "정치외교학과 · 행정학과 · 법학과", category: "사회",
+      core: ["정치", "법과 사회", "국제 관계의 이해", "사회와 문화"],
+      rec: ["세계사", "윤리와 사상", "사회문제 탐구", "독서 토론과 글쓰기"],
+      univNote: "법·정치·행정 계열은 사회 진로선택(정치, 법과 사회)과 비판적 독서·글쓰기 역량을 핵심 평가",
+      books: ["《정의란 무엇인가》 (마이클 샌델)", "《군주론》 (니콜로 마키아벨리)"],
+      keywords: ["청소년 참정권 확대와 선거제도 개편 논의", "인공지능 저작권 및 딥페이크 규제 입법 과제", "지방소멸 위기 대응을 위한 자치분권 정책 분석"]
+    },
+    {
+      name: "심리학과 · 사회복지학과 · 미디어커뮤니케이션", category: "사회",
+      core: ["사회와 문화", "인간과 심리", "실용 통계"],
+      rec: ["생명과학", "매체 의사소통", "사회문제 탐구", "윤리문제 탐구"],
+      univNote: "심리학은 과학적 연구방법론(통계·생명과학)과 인문·사회적 통찰의 균형 이수를 높게 평가",
+      books: ["《스키너의 심리상자 열기》 (로렌 슬레이터)", "《미디어의 이해》 (마셜 맥루한)"],
+      keywords: ["SNS 알고리즘 확증편향과 청소년 자아존중감 연구", "인지부조화 이론을 적용한 공익 캠페인 설계", "디지털 격차 해소와 노인 복지 정책 개선안"]
+    },
+    {
+      name: "국어국문 · 영어영문 · 사학 · 철학과", category: "인문",
+      core: ["주제 탐구 독서", "독서 토론과 글쓰기", "심화 영어", "세계사"],
+      rec: ["문학과 영상", "영미 문학 읽기", "윤리와 사상", "동아시아 역사 기행", "한문 고전 읽기"],
+      univNote: "서울대 인문대학은 제2외국어/한문 및 폭넓은 인문·역사·철학 심화 독서 이수를 긍정적으로 평가",
+      books: ["《역사란 무엇인가》 (E.H. 카)", "《호모 데우스》 (유발 하라리)"],
+      keywords: ["디지털 매체 시대 현대 문학의 서사 구조 변화", "근현대 동아시아 역사 인식 갈등과 화해의 서사", "AI 시대 인간 고유성과 윤리적 주체성에 대한 철학적 고찰"]
+    },
+    {
+      name: "교육학과 · 국어/영어/수학교육과", category: "교육",
+      core: ["인간과 심리", "사회와 문화", "독서 토론과 글쓰기"],
+      rec: ["주제 탐구 독서", "미적분Ⅱ", "심화 영어 독해와 작문", "윤리와 사상"],
+      univNote: "사범대학은 희망 교과(국·영·수·사·과) 심화 과목 이수 + 교육학·심리·공동체 역량 입증이 핵심",
+      books: ["《에밀》 (장 자크 루소)", "《교실 속 갈등, 대화로 풀다》 (교육서적)"],
+      keywords: ["에듀테크(AI 디지털 교과서) 도입과 맞춤형 학습 격차 완화", "학생 주도형 프로젝트 수업의 교육적 효과 분석", "다문화 가정 학생을 위한 포용적 교실 문화 조성"]
+    },
+    {
+      name: "디자인 · 체육 · 예술계열", category: "예체능",
+      core: ["문학과 영상", "매체 의사소통", "생태와 환경"],
+      rec: ["세계 문화와 영어", "인간과 심리", "스포츠 과학"],
+      univNote: "미대·체대(스포츠과학)는 교과 성적과 함께 시각문화·미디어·인체과학 연계 탐구 활동이 유리",
+      books: ["《디자인의 디자인》 (하라 켄야)", "《예술의 역사》 (에른스트 곰브리치)"],
+      keywords: ["유니버설 디자인(모두를 위한 디자인)과 공공시설 개선", "친환경 패키지 디자인과 지속가능한 소비", "스포츠 생체역학을 활용한 부상 예방 트레이닝"]
+    }
+  ];
+
+  /* =================================================================
+     4. 앱 상태 관리 & 초기화
+     ================================================================= */
+  let currentUser = null;
+  let activeGroupFilter = "ALL";
+  let currentModalSubject = "";
+  let selectedTipTags = [];
+
+  window.onload = () => {
+    const saved = localStorage.getItem("muhak_user");
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      enterApp();
+    }
+    initSelectors();
+  };
+
+  function initSelectors() {
+    const majorOptions = MAJOR_DATA.map(m => `<option value="${m.name}">${m.name} (${m.category})</option>`).join("");
+    document.getElementById("builder-major-select").innerHTML = `<option value="진로 탐색 중">진로 탐색 중 (학과 선택)</option>` + majorOptions;
+    document.getElementById("book-major-select").innerHTML = majorOptions;
+    document.getElementById("modal-major-select").innerHTML = `<option value="진로 탐색 중">진로 탐색 중</option>` + majorOptions;
+
+    // 선택군 필터 버튼 생성
+    const groups = ["ALL", "선택군 A (2-1)", "선택군 B (2-2)", "선택군 C (3-1)", "선택군 D (3-2)", "선택군 E (3-1)", "선택군 F (3-2)", "선택군 G (교양)"];
+    document.getElementById("group-filter-btns").innerHTML = groups.map(g =>
+      `<button class="btn-ghost ${g === 'ALL' ? 'active' : ''}" style="${g === 'ALL' ? 'background:var(--primary);color:#fff;' : ''}" onclick="setGroupFilter('${g}', this)">${g === 'ALL' ? '전체' : g.split(' ')[0] + g.split(' ')[1]}</button>`
+    ).join("");
+
+    // 역추적기 과목 태그 생성
+    const keySubjects = ["미적분Ⅱ", "기하", "인공지능 수학", "경제 수학", "실용 통계", "물리학", "역학과 에너지", "화학", "화학 반응의 세계", "생명과학", "세포와 물질대사", "지구과학", "경제", "정치", "법과 사회", "사회와 문화", "세계사", "윤리와 사상", "주제 탐구 독서", "심화 영어", "인공지능 기초", "보건", "인간과 심리"];
+    document.getElementById("reverse-subject-tags").innerHTML = keySubjects.map(s =>
+      `<button class="sub-tab rev-tag" onclick="toggleReverseTag(this, '${s}')">${s}</button>`
+    ).join("");
+
+    // 임시 세특 글자 수 카운터 (메모리 전용)
+    document.getElementById("volatile-seteuk-text").addEventListener("input", (e) => {
+      document.getElementById("char-count").innerText = e.target.value.length;
+    });
+  }
+
+  /* =================================================================
+     5. 인증 (로그인 / 회원가입)
+     ================================================================= */
+  function switchAuthMode(mode) {
+    document.getElementById("tab-login").classList.toggle("active", mode === "login");
+    document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+    document.getElementById("login-form").style.display = mode === "login" ? "block" : "none";
+    document.getElementById("signup-form").style.display = mode === "signup" ? "block" : "none";
+  }
+
+  async function handleSignup() {
+    const username = document.getElementById("sign-id").value.trim();
+    const password = document.getElementById("sign-pw").value.trim();
+    const grade = document.getElementById("sign-grade").value;
+    const code = document.getElementById("sign-code").value.trim();
+
+    if (!username || !password) return alert("아이디와 비밀번호를 모두 입력해 주세요!");
+    if (code !== SCHOOL_AUTH_CODE) return alert("마산무학여고 인증 코드가 올바르지 않습니다!");
+
+    if (!sb) return alert("Supabase URL과 API Key가 아직 설정되지 않았습니다!");
+
+    const { data, error } = await sb.from("users").insert([{
+      username, password, grade, target_major: "진로 탐색 중", selected_subjects: []
+    }]).select().single();
+
+    if (error) {
+      alert("이미 사용 중인 아이디이거나 오류가 발생했습니다: " + error.message);
+      return;
+    }
+    currentUser = data;
+    localStorage.setItem("muhak_user", JSON.stringify(currentUser));
+    alert("마산무학여고 학생 인증 완료! 환영합니다 🎉");
+    enterApp();
+  }
+
+  async function handleLogin() {
+    const username = document.getElementById("login-id").value.trim();
+    const password = document.getElementById("login-pw").value.trim();
+    if (!username || !password) return alert("아이디와 비밀번호를 입력하세요.");
+    if (!sb) return alert("Supabase 연결 키를 먼저 입력해 주세요!");
+
+    const { data, error } = await sb.from("users").select("*").eq("username", username).eq("password", password).single();
+    if (error || !data) {
+      alert("아이디 또는 비밀번호가 일치하지 않습니다.");
+      return;
+    }
+    currentUser = data;
+    localStorage.setItem("muhak_user", JSON.stringify(currentUser));
+    enterApp();
+  }
+
+  function logout() {
+    localStorage.removeItem("muhak_user");
+    location.reload();
+  }
+
+  function enterApp() {
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("app-screen").style.display = "block";
+    updateUserUI();
+    renderSubjectList();
+    evaluateTrafficLight();
+    filterMajors();
+    renderBooksAndKeywords();
+    loadAllCommunityData();
+  }
+
+  function updateUserUI() {
+    document.getElementById("side-user-info").innerText = `${currentUser.grade} · ${currentUser.username}`;
+    document.getElementById("header-target-major").innerText = currentUser.target_major || "진로 탐색 중";
+    document.getElementById("builder-major-select").value = currentUser.target_major || "진로 탐색 중";
+    document.getElementById("modal-major-select").value = currentUser.target_major || "진로 탐색 중";
+    const found = MAJOR_DATA.find(m => m.name === currentUser.target_major);
+    if (found) document.getElementById("book-major-select").value = found.name;
+  }
+
+  /* =================================================================
+     6. 탭 전환 로직
+     ================================================================= */
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-content").forEach(el => el.style.display = "none");
+    document.getElementById(`tab-${tabName}`).style.display = "block";
+
+    document.querySelectorAll(".nav-item, .b-nav-item").forEach(el => {
+      el.classList.toggle("active", el.dataset.tab === tabName);
+    });
+
+    const titles = { home: "홈 대시보드", explore: "과목 · 진로 탐색", seteuk: "세특 · 기록 연구소", community: "우리 학교 광장" };
+    document.getElementById("page-title").innerText = titles[tabName];
+
+    if (tabName === "home") renderHomeDashboard();
+    if (tabName === "seteuk") loadArchives();
+    if (tabName === "community") loadAllCommunityData();
+  }
+
+  function switchSubTab(parent, subName, btn) {
+    document.querySelectorAll(`.${parent}-sub`).forEach(el => el.style.display = "none");
+    document.getElementById(`${parent}-${subName}`).style.display = "block";
+    btn.parentElement.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  /* =================================================================
+     7. 과목 조합기 & 대학 권장과목 신호등 & 꿀팁 모달
+     ================================================================= */
+  function setGroupFilter(group, btn) {
+    activeGroupFilter = group;
+    document.querySelectorAll("#group-filter-btns button").forEach(b => {
+      b.style.background = "#F2F4F6"; b.style.color = "var(--text-sub)";
+    });
+    btn.style.background = "var(--primary)"; btn.style.color = "#fff";
+    renderSubjectList();
+  }
+
+  function renderSubjectList() {
+    const selected = currentUser.selected_subjects || [];
+    const filtered = activeGroupFilter === "ALL" ? MUHAK_SUBJECTS : MUHAK_SUBJECTS.filter(s => s.group === activeGroupFilter);
+
+    document.getElementById("school-subject-list").innerHTML = filtered.map(s => {
+      const isChecked = selected.includes(s.name);
+      const badgeClass = s.type === "일반" ? "badge-general" : s.type === "진로" ? "badge-career" : "badge-fusion";
+      const gradeBadge = s.gradeType === "P/F" ? `<span class="badge badge-pf">P/F</span>` :
+                         s.gradeType === "등급미산출" ? `<span class="badge badge-nograde">등급X</span>` : "";
+      return `
+        <div class="subject-item ${isChecked ? 'selected' : ''}">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" style="width:18px; height:18px;" ${isChecked ? "checked" : ""} onchange="toggleSubject('${s.name}')" />
+            <div>
+              <div style="font-weight:700; font-size:15px;">${s.name} <span style="font-size:12px; color:var(--text-muted);">(${s.credits}학점)</span></div>
+              <div style="margin-top:3px; display:flex; gap:4px; align-items:center;">
+                <span style="font-size:11px; color:var(--text-sub);">${s.group} · ${s.dept}</span>
+                <span class="badge ${badgeClass}">${s.type}</span>
+                ${gradeBadge}
+              </div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="font-size:12px; padding:6px 10px;" onclick="openSubjectModal('${s.name}')">꿀팁/통계</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function toggleSubject(subjName) {
+    let selected = currentUser.selected_subjects || [];
+    if (selected.includes(subjName)) {
+      selected = selected.filter(item => item !== subjName);
+    } else {
+      selected.push(subjName);
+    }
+    currentUser.selected_subjects = selected;
+    localStorage.setItem("muhak_user", JSON.stringify(currentUser));
+    renderSubjectList();
+    evaluateTrafficLight();
+
+    if (sb) {
+      await sb.from("users").update({ selected_subjects: selected }).eq("username", currentUser.username);
+    }
+  }
+
+  async function changeTargetMajor(majorName) {
+    currentUser.target_major = majorName;
+    localStorage.setItem("muhak_user", JSON.stringify(currentUser));
+    updateUserUI();
+    evaluateTrafficLight();
+    renderHomeDashboard();
+    if (sb) {
+      await sb.from("users").update({ target_major: majorName }).eq("username", currentUser.username);
+    }
+  }
+
+  function openMajorModal() { document.getElementById("major-modal").style.display = "flex"; }
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+  function saveMajorFromModal() {
+    changeTargetMajor(document.getElementById("modal-major-select").value);
+    closeModal("major-modal");
+  }
+
+  function evaluateTrafficLight() {
+    const selected = currentUser.selected_subjects || [];
+    const major = MAJOR_DATA.find(m => m.name === currentUser.target_major);
+
+    // 담은 과목 칩 렌더링
+    let totalCredits = 0;
+    document.getElementById("selected-cart-list").innerHTML = selected.length ? selected.map(name => {
+      const info = MUHAK_SUBJECTS.find(s => s.name === name);
+      if (info) totalCredits += info.credits;
+      return `<span class="badge badge-general" style="padding:6px 10px; font-size:12px;">${name} ✕</span>`;
+    }).join("") : `<span style="font-size:13px; color:var(--text-muted);">왼쪽 목록에서 과목을 담아보세요.</span>`;
+    document.getElementById("cart-total-credits").innerText = totalCredits;
+
+    const resultBox = document.getElementById("traffic-light-result");
+    if (!major) {
+      resultBox.innerHTML = `<div class="traffic-box traffic-yellow"><strong>🎯 목표 학과를 먼저 선택해 주세요!</strong><br><span style="font-size:13px;">학과를 선택하면 서울대·부산대·경북대 권장과목 충족 여부를 신호등으로 진단해 드립니다.</span></div>`;
+      return;
+    }
+
+    const matchedCore = major.core.filter(c => selected.includes(c));
+    const missingCore = major.core.filter(c => !selected.includes(c));
+    const ratio = matchedCore.length / major.core.length;
+
+    let statusClass = "traffic-red", icon = "🔴 미충족 (보완 필요)", msg = "핵심 권장과목이 아직 부족해요!";
+    if (ratio === 1) {
+      statusClass = "traffic-green"; icon = "🟢 완벽 패스 (충족)"; msg = "목표 학과의 핵심 권장과목을 모두 담았어요!";
+    } else if (ratio >= 0.5) {
+      statusClass = "traffic-yellow"; icon = "🟡 일부 충족 (주의)"; msg = "절반 이상 담았지만, 아래 미이수 핵심 과목을 확인하세요.";
+    }
+
+    resultBox.innerHTML = `
+      <div class="traffic-box ${statusClass}">
+        <div style="font-weight:800; font-size:16px; margin-bottom:4px;">${icon} (${matchedCore.length}/${major.core.length})</div>
+        <div style="font-size:13px; margin-bottom:8px;">${msg}</div>
+        <div style="font-size:12px; background:rgba(255,255,255,0.65); padding:10px; border-radius:10px;">
+          <div><strong>✅ 핵심 권장과목:</strong> ${major.core.join(", ")}</div>
+          ${missingCore.length ? `<div style="color:#B91C1C; margin-top:4px;"><strong>⚠️ 아직 안 담은 핵심과목:</strong> ${missingCore.join(", ")}</div>` : ""}
+          <div style="margin-top:4px;"><strong>💡 일반 권장과목:</strong> ${major.rec.join(", ")}</div>
+          <div style="margin-top:6px; color:#374151;">📌 ${major.univNote}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* =================================================================
+     8. 학과 -> 과목 추천기 & 과목 -> 학과 역추적기
+     ================================================================= */
+  function filterMajors() {
+    const cat = document.getElementById("rec-category-filter").value;
+    const kw = document.getElementById("rec-search-input").value.trim().toLowerCase();
+    const list = MAJOR_DATA.filter(m => (cat === "ALL" || m.category === cat) && m.name.toLowerCase().includes(kw));
+
+    document.getElementById("major-cards-container").innerHTML = list.map(m => `
+      <div style="border:1.5px solid var(--border); border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:16px;">${m.name}</strong>
+          <span class="badge badge-career">${m.category}계열</span>
+        </div>
+        <div style="font-size:13px; margin-bottom:6px;"><strong style="color:var(--primary);">핵심 권장:</strong> ${m.core.join(", ")}</div>
+        <div style="font-size:13px; margin-bottom:8px;"><strong style="color:var(--text-sub);">일반 권장:</strong> ${m.rec.join(", ")}</div>
+        <p style="font-size:12px; color:var(--text-muted); background:#F8FAFC; padding:8px; border-radius:8px; margin-bottom:10px;">${m.univNote}</p>
+        <button class="btn-secondary" style="width:100%;" onclick="changeTargetMajor('${m.name}'); switchTab('explore');">내 목표 학과로 설정하기</button>
+      </div>
+    `).join("");
+  }
+
+  let selectedReverseTags = [];
+  function toggleReverseTag(btn, subj) {
+    if (selectedReverseTags.includes(subj)) {
+      selectedReverseTags = selectedReverseTags.filter(s => s !== subj);
+      btn.classList.remove("active");
+    } else {
+      selectedReverseTags.push(subj);
+      btn.classList.add("active");
+    }
+    renderReverseMajors();
+  }
+
+  function renderReverseMajors() {
+    const container = document.getElementById("reverse-result-list");
+    if (!selectedReverseTags.length) {
+      container.innerHTML = `<p style="color:var(--text-muted); font-size:14px;">위에서 좋아하는 과목 태그를 눌러보세요!</p>`;
+      return;
+    }
+    const scored = MAJOR_DATA.map(m => {
+      const allRec = [...m.core, ...m.rec];
+      const matched = selectedReverseTags.filter(t => allRec.includes(t));
+      return { ...m, matched, score: matched.length };
+    }).filter(m => m.score > 0).sort((a, b) => b.score - a.score);
+
+    container.innerHTML = scored.map(m => `
+      <div style="border:1.5px solid var(--primary); background:#F8FBFF; border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <strong>${m.name}</strong>
+          <span class="badge badge-general">${m.score}개 과목 일치!</span>
+        </div>
+        <div style="font-size:13px; color:var(--primary); margin-bottom:6px;">일치 과목: ${m.matched.join(", ")}</div>
+        <div style="font-size:12px; color:var(--text-sub);">${m.univNote}</div>
+      </div>
+    `).join("");
+  }
+
+  /* =================================================================
+     9. 과목 상세 모달 (수강생 통계 & 선배/친구 꿀팁)
+     ================================================================= */
+  async function openSubjectModal(subjName) {
+    currentModalSubject = subjName;
+    selectedTipTags = [];
+    document.querySelectorAll(".tip-tag-btn").forEach(b => { b.style.background = "#F2F4F6"; b.style.color = "var(--text-sub)"; });
+    document.getElementById("modal-subj-title").innerText = `📘 ${subjName}`;
+    document.getElementById("subject-modal").style.display = "flex";
+
+    // 우리 학교에서 이 과목 담은 친구 수 카운트
+    let count = 1;
+    if (sb) {
+      const { data: users } = await sb.from("users").select("selected_subjects");
+      if (users) {
+        count = users.filter(u => (u.selected_subjects || []).includes(subjName)).length;
+      }
+    }
+    document.getElementById("modal-subj-info").innerHTML = `🔥 현재 우리 학교에서 이 과목을 장바구니에 담은 친구: <strong style="color:var(--primary); font-size:15px;">${count}명</strong>`;
+    loadSubjectTips(subjName);
+  }
+
+  function toggleTipTag(btn) {
+    const tag = btn.innerText;
+    if (selectedTipTags.includes(tag)) {
+      selectedTipTags = selectedTipTags.filter(t => t !== tag);
+      btn.style.background = "#F2F4F6"; btn.style.color = "var(--text-sub)";
+    } else {
+      selectedTipTags.push(tag);
+      btn.style.background = "var(--primary)"; btn.style.color = "#fff";
+    }
+  }
+
+  async function submitSubjectTip() {
+    const comment = document.getElementById("tip-comment-input").value.trim();
+    if (!comment) return alert("한 줄 후기를 입력해 주세요!");
+    if (!sb) return;
+
+    await sb.from("subject_tips").insert([{
+      subject_name: currentModalSubject,
+      author_grade: currentUser.grade,
+      tags: selectedTipTags,
+      comment
+    }]);
+    document.getElementById("tip-comment-input").value = "";
+    loadSubjectTips(currentModalSubject);
+  }
+
+  async function loadSubjectTips(subjName) {
+    if (!sb) return;
+    const { data } = await sb.from("subject_tips").select("*").eq("subject_name", subjName).order("created_at", { ascending: false });
+    const list = document.getElementById("modal-tips-list");
+    if (!data || !data.length) {
+      list.innerHTML = `<p style="font-size:13px; color:var(--text-muted);">아직 등록된 꿀팁이 없어요. 첫 번째 선배/친구가 되어주세요!</p>`;
+      return;
+    }
+    list.innerHTML = data.map(t => `
+      <div style="border-bottom:1px solid var(--border); padding:10px 0;">
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px;">
+          <span class="badge badge-pf">${t.author_grade}</span>
+          ${(t.tags || []).map(tag => `<span class="badge badge-general">${tag}</span>`).join("")}
+        </div>
+        <p style="font-size:14px;">${t.comment}</p>
+      </div>
+    `).join("");
+  }
+
+  /* =================================================================
+     10. 세특 연구소 (추천 도서, 셀프 진단기, 생기부 아카이브)
+     ================================================================= */
+  function renderBooksAndKeywords() {
+    const majorName = document.getElementById("book-major-select").value;
+    const m = MAJOR_DATA.find(item => item.name === majorName) || MAJOR_DATA[0];
+    document.getElementById("book-keyword-result").innerHTML = `
+      <div class="grid-2">
+        <div style="background:#F8FAFC; padding:16px; border-radius:14px;">
+          <h4 style="margin-bottom:10px;">📖 전공 연계 추천 도서</h4>
+          ${m.books.map(b => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; font-weight:600;">${b}</div>`).join("")}
+        </div>
+        <div style="background:#F5F9FF; padding:16px; border-radius:14px;">
+          <h4 style="margin-bottom:10px; color:var(--primary);">💡 세특 심화 탐구 주제 키워드</h4>
+          ${m.keywords.map(k => `<div style="padding:8px 12px; background:#fff; border-radius:10px; margin-bottom:8px; font-size:14px; font-weight:600;"># ${k}</div>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function calcDiagnosis() {
+    const chks = document.querySelectorAll(".diag-chk");
+    let counts = { acad: 0, career: 0, comm: 0 };
+    let totals = { acad: 3, career: 3, comm: 2 };
+    chks.forEach(c => { if (c.checked) counts[c.dataset.type]++; });
+
+    const pAcad = Math.round((counts.acad / totals.acad) * 100);
+    const pCareer = Math.round((counts.career / totals.career) * 100);
+    const pComm = Math.round((counts.comm / totals.comm) * 100);
+
+    document.getElementById("score-acad").innerText = pAcad;
+    document.getElementById("bar-acad").style.width = pAcad + "%";
+    document.getElementById("score-career").innerText = pCareer;
+    document.getElementById("bar-career").style.width = pCareer + "%";
+    document.getElementById("score-comm").innerText = pComm;
+    document.getElementById("bar-comm").style.width = pComm + "%";
+
+    const minVal = Math.min(pAcad, pCareer, pComm);
+    let advice = "균형 잡힌 훌륭한 탐구 활동입니다! 근거 자료와 느낀 점을 구체화해 보세요.";
+    if (minVal === pAcad && pAcad < 70) advice = "💡 보완 팁: 단순 조사에서 그치지 않고, 교과 개념이나 통계·실험 근거를 추가해 '학업역량'을 높여보세요!";
+    else if (minVal === pCareer && pCareer < 70) advice = "💡 보완 팁: 탐구 주제를 희망 학과나 사회 문제와 연결해 '진로역량'의 심화 확장성을 드러내 보세요!";
+    else if (minVal === pComm && pComm < 70) advice = "💡 보완 팁: 모둠 토론이나 발표 피드백 과정에서 친구들과 소통·협력한 구체적 에피소드를 추가해 보세요!";
+    document.getElementById("diag-advice").innerText = advice;
+  }
+
+  async function addArchive() {
+    const activity_date = document.getElementById("arc-date").value;
+    const subject = document.getElementById("arc-subject").value.trim();
+    const category = document.getElementById("arc-category").value;
+    const title = document.getElementById("arc-title").value.trim();
+    const memo = document.getElementById("arc-memo").value.trim();
+
+    if (!activity_date || !subject || !title) return alert("날짜, 과목, 탐구 주제를 입력해 주세요!");
+    if (!sb) return;
+
+    await sb.from("archives").insert([{ username: currentUser.username, activity_date, subject, category, title, memo }]);
+    document.getElementById("arc-title").value = "";
+    document.getElementById("arc-memo").value = "";
+    loadArchives();
+  }
+
+  async function loadArchives() {
+    if (!sb) return;
+    const { data } = await sb.from("archives").select("*").eq("username", currentUser.username).order("activity_date", { ascending: false });
+    const box = document.getElementById("archive-timeline-list");
+    if (!data || !data.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); font-size:14px;">아직 기록된 활동이 없습니다. 수행평가나 동아리 탐구를 기록해 보세요!</p>`;
+      return;
+    }
+    box.innerHTML = data.map(a => `
+      <div style="border-left:3px solid var(--primary); padding-left:14px; margin-bottom:16px;">
+        <div style="font-size:12px; color:var(--text-muted);">${a.activity_date} · <span class="badge badge-general">${a.category}</span> · <strong>${a.subject}</strong></div>
+        <div style="font-weight:700; font-size:15px; margin:4px 0;">${a.title}</div>
+        <p style="font-size:13px; color:var(--text-sub);">${a.memo || ""}</p>
+      </div>
+    `).join("");
+  }
+
+  /* =================================================================
+     11. 우리 학교 광장 (대나무숲 & 투표 / 설문조사 & 홍보) & 홈 요약
+     ================================================================= */
+  async function createBambooPost() {
+    const title = document.getElementById("bam-title").value.trim();
+    const content = document.getElementById("bam-content").value.trim();
+    const poll_a = document.getElementById("bam-poll-a").value.trim();
+    const poll_b = document.getElementById("bam-poll-b").value.trim();
+    if (!title || !content) return alert("제목과 내용을 입력하세요!");
+    if (!sb) return;
+
+    await sb.from("bamboo_posts").insert([{
+      author_grade: currentUser.grade, title, content,
+      has_poll: !!(poll_a && poll_b), poll_a, poll_b
+    }]);
+    document.getElementById("bam-title").value = "";
+    document.getElementById("bam-content").value = "";
+    document.getElementById("bam-poll-a").value = "";
+    document.getElementById("bam-poll-b").value = "";
+    loadAllCommunityData();
+  }
+
+  async function voteBamboo(id, side, currentVal) {
+    if (!sb) return;
+    const updateObj = side === "A" ? { votes_a: currentVal + 1 } : { votes_b: currentVal + 1 };
+    await sb.from("bamboo_posts").update(updateObj).eq("id", id);
+    loadAllCommunityData();
+  }
+
+  async function addBambooComment(id, oldComments) {
+    const input = document.getElementById(`cmt-input-${id}`);
+    const text = input.value.trim();
+    if (!text || !sb) return;
+    const updated = [...(oldComments || []), { grade: currentUser.grade, text }];
+    await sb.from("bamboo_posts").update({ comments: updated }).eq("id", id);
+    loadAllCommunityData();
+  }
+
+  async function createPromoPost() {
+    const type = document.getElementById("promo-type").value;
+    const meta = document.getElementById("promo-meta").value.trim();
+    const title = document.getElementById("promo-title").value.trim();
+    const link_url = document.getElementById("promo-link").value.trim();
+    const goal_count = parseInt(document.getElementById("promo-goal").value) || 50;
+    const description = document.getElementById("promo-desc").value.trim();
+    if (!title) return alert("제목을 입력하세요!");
+    if (!sb) return;
+
+    await sb.from("promo_posts").insert([{
+      type, target_grade: meta, title, link_url, goal_count, description
+    }]);
+    document.getElementById("promo-title").value = "";
+    document.getElementById("promo-desc").value = "";
+    loadAllCommunityData();
+  }
+
+  async function participateSurvey(id, currentCount, url) {
+    if (sb) {
+      await sb.from("promo_posts").update({ current_count: currentCount + 1 }).eq("id", id);
+      loadAllCommunityData();
+    }
+    if (url) window.open(url, "_blank");
+  }
+
+  async function loadAllCommunityData() {
+    if (!sb) return;
+    const { data: bams } = await sb.from("bamboo_posts").select("*").order("created_at", { ascending: false });
+    const { data: promos } = await sb.from("promo_posts").select("*").order("created_at", { ascending: false });
+
+    // 대나무숲 렌더링
+    document.getElementById("bamboo-feed-list").innerHTML = (bams || []).map(p => {
+      const totalVotes = (p.votes_a || 0) + (p.votes_b || 0);
+      const pctA = totalVotes ? Math.round((p.votes_a / totalVotes) * 100) : 0;
+      const pctB = totalVotes ? 100 - pctA : 0;
+      return `
+        <div class="card">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">익명의 ${p.author_grade}</div>
+          <h4 style="font-size:16px; margin-bottom:6px;">${p.title}</h4>
+          <p style="font-size:14px; color:var(--text-sub); margin-bottom:10px;">${p.content}</p>
+          ${p.has_poll ? `
+            <div style="margin-bottom:12px;">
+              <button class="poll-btn" onclick="voteBamboo('${p.id}', 'A', ${p.votes_a})"><span>🅰️ ${p.poll_a}</span><strong>${p.votes_a}표 (${pctA}%)</strong></button>
+              <button class="poll-btn" onclick="voteBamboo('${p.id}', 'B', ${p.votes_b})"><span>🅱️ ${p.poll_b}</span><strong>${p.votes_b}표 (${pctB}%)</strong></button>
+            </div>
+          ` : ""}
+          <div style="background:#F8FAFC; padding:10px; border-radius:12px;">
+            ${(p.comments || []).map(c => `<div style="font-size:13px; margin-bottom:4px;"><strong>[${c.grade}]</strong> ${c.text}</div>`).join("")}
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <input type="text" id="cmt-input-${p.id}" placeholder="따뜻한 조언 댓글 남기기..." style="padding:8px 12px; font-size:13px;" />
+              <button class="btn-secondary" onclick='addBambooComment("${p.id}", ${JSON.stringify(p.comments || [])})'>등록</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // 설문·홍보 게시판 렌더링
+    document.getElementById("promo-feed-list").innerHTML = (promos || []).map(pr => `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span class="badge ${pr.type === 'survey' ? 'badge-general' : 'badge-fusion'}">${pr.type === 'survey' ? '📊 설문조사' : '🎨 활동·대회 홍보'}</span>
+          <span style="font-size:12px; color:var(--text-muted);">${pr.target_grade || ""}</span>
+        </div>
+        <h4 style="font-size:16px; margin-bottom:6px;">${pr.title}</h4>
+        <p style="font-size:13px; color:var(--text-sub); margin-bottom:12px;">${pr.description || ""}</p>
+        ${pr.type === 'survey' ? `
+          <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px;">참여 현황: ${pr.current_count} / ${pr.goal_count}명</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100, (pr.current_count/pr.goal_count)*100)}%; background:var(--primary);"></div></div>
+        ` : ""}
+        <button class="btn-primary" style="width:100%;" onclick="participateSurvey('${pr.id}', ${pr.current_count}, '${pr.link_url || ""}')">
+          ${pr.type === 'survey' ? '설문 참여하고 응답수 올리기 ↗' : '자세히 보기 / 참여하기 ↗'}
+        </button>
+      </div>
+    `).join("");
+
+    renderHomeDashboard(bams, promos);
+  }
+
+  async function renderHomeDashboard(bams, promos) {
+    document.getElementById("home-selected-count").innerText = `${(currentUser.selected_subjects || []).length}개`;
+    const major = MAJOR_DATA.find(m => m.name === currentUser.target_major);
+    if (!major) {
+      document.getElementById("home-traffic-summary").innerHTML = `<div class="traffic-box traffic-yellow">목표 학과를 설정하면 권장과목 충족률을 한눈에 보여드려요!</div>`;
+    } else {
+      const matched = major.core.filter(c => (currentUser.selected_subjects || []).includes(c));
+      document.getElementById("home-traffic-summary").innerHTML = `
+        <div class="traffic-box ${matched.length === major.core.length ? 'traffic-green' : 'traffic-yellow'}">
+          <strong>${major.name}</strong> 핵심 권장과목 <strong>${major.core.length}개 중 ${matched.length}개</strong> 담기 완료!
+        </div>
+      `;
+    }
+
+    // 인기 선택과목 통계
+    if (sb) {
+      const { data: users } = await sb.from("users").select("selected_subjects");
+      const counter = {};
+      (users || []).forEach(u => (u.selected_subjects || []).forEach(s => counter[s] = (counter[s] || 0) + 1));
+      const top3 = Object.entries(counter).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      document.getElementById("home-top-subjects").innerHTML = top3.length ? top3.map(([name, cnt], idx) =>
+        `<div class="subject-item"><strong>${idx + 1}위. ${name}</strong><span class="badge badge-general">${cnt}명 선택</span></div>`
+      ).join("") : `<p style="font-size:13px; color:var(--text-muted);">과목을 담으면 실시간 인기 순위가 집계됩니다!</p>`;
+    }
+
+    if (bams && bams.length) {
+      const hot = bams[0];
+      document.getElementById("home-hot-poll").innerHTML = `<strong>${hot.title}</strong><p style="font-size:13px; color:var(--text-sub); margin-top:4px;">${hot.content}</p>`;
+    }
+    if (promos && promos.length) {
+      document.getElementById("home-surveys").innerHTML = promos.slice(0, 2).map(p =>
+        `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><strong>${p.title}</strong> <span class="badge badge-general">${p.current_count}/${p.goal_count}명</span></div>`
+      ).join("");
+    }
+  }
+</script>
+</body>
+</html>
